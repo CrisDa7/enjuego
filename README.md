@@ -46,7 +46,6 @@ la hoja de ruta y las historias de usuario aprobadas.
 Copyright (c) 2026 CK Systems.
 Todos los derechos reservados.
 
-
 ## Configuración de variables de entorno
 
 [Configuración de variables de entorno](docs/development/environment-configuration.md)
@@ -65,3 +64,14 @@ Desde la raíz del repositorio:
 Husky y Commitlint validan los commits locales.
 
 Consulta la [guía de calidad](docs/development/code-quality.md).
+
+## Pruebas automatizadas
+
+Desde la raíz del repositorio:
+
+    npm test
+    npm run test:coverage
+    npm run verify
+
+Consulta la [guía de pruebas automatizadas](docs/testing/automated-testing.md)
+para conocer los requisitos, comandos, cobertura y mecanismos de aislamiento.

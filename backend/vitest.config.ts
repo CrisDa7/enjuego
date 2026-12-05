@@ -7,6 +7,31 @@ export default defineConfig({
   test: {
     globals: true,
     root: './',
-    include: ['**/*.spec.ts'],
+    include: ['src/**/*.spec.ts'],
+    environment: 'node',
+    coverage: {
+      thresholds: {
+        statements: 73.11,
+        branches: 92.2,
+        functions: 82.6,
+        lines: 72.52,
+        'src/config/env.schema.ts': { branches: 80, lines: 80 },
+        'src/config/env.validation.ts': { branches: 80, lines: 80 },
+        'src/config/url.validation.ts': { branches: 80, lines: 80 },
+        '**/prisma.service.ts': { lines: 100 },
+        '**/health.service.ts': { lines: 100 },
+      },
+      provider: 'v8',
+      include: ['src/**/*.ts'],
+      exclude: [
+        'src/generated/**',
+        '**/*.spec.ts',
+        '**/*.e2e-spec.ts',
+        '**/*.integration-spec.ts',
+        '**/*.d.ts',
+      ],
+      reporter: ['text', 'html', 'json-summary', 'json', 'lcov'],
+      reportsDirectory: 'coverage/unit',
+    },
   },
 });

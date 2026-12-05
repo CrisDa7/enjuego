@@ -36,3 +36,9 @@ build
 tsconfig.tsbuildinfo
 .ncurc.js
 knip.jsonc
+
+# Playwright testing artifacts
+/.e2e-dist/
+/playwright-report/
+/test-results/
+/playwright/.cache/
