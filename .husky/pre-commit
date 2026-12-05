@@ -1,0 +1,25 @@
+#!/bin/sh
+
+set -eu
+
+cd "$(git rev-parse --show-toplevel)"
+
+if ! git diff --quiet --; then
+  echo "EnJuego: existen cambios rastreados sin preparar."
+  echo "Prepara los cambios antes de ejecutar el commit."
+  exit 1
+fi
+
+if [ -n "$(git ls-files --others --exclude-standard)" ]; then
+  echo "EnJuego: existen archivos nuevos sin preparar."
+  echo "Revisa los archivos antes de ejecutar el commit."
+  exit 1
+fi
+
+git diff --cached --check
+
+echo "EnJuego: ejecutando controles de calidad..."
+
+npm run quality
+
+echo "EnJuego: controles de calidad aprobados."

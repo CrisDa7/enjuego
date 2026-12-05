@@ -1,25 +1,11 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import {
-  existsSync,
-  mkdtempSync,
-  readFileSync,
-  readdirSync,
-  rmSync,
-} from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
-for (const file of [
-  '.env',
-  '.env.local',
-  '.env.production',
-  '.env.production.local',
-]) {
-  assert.ok(
-    !existsSync(file),
-    `Archivo de entorno interfiere con pruebas: ${file}`
-  );
+for (const file of ['.env', '.env.local', '.env.production', '.env.production.local']) {
+  assert.ok(!existsSync(file), `Archivo de entorno interfiere con pruebas: ${file}`);
 }
 
 const cleanEnv = Object.fromEntries(
@@ -136,16 +122,13 @@ const cases = [
     id: '12',
     name: 'URL credentials confidentiality',
     env: {
-      VITE_PUBLIC_APP_URL:
-        `https://user:${sentinel}@example.com`,
+      VITE_PUBLIC_APP_URL: `https://user:${sentinel}@example.com`,
     },
     field: 'VITE_PUBLIC_APP_URL',
   },
 ];
 
-const temporaryRoot = mkdtempSync(
-  join(tmpdir(), 'enjuego-build-env-')
-);
+const temporaryRoot = mkdtempSync(join(tmpdir(), 'enjuego-build-env-'));
 
 function readArtifacts(directory) {
   return readdirSync(directory, {
@@ -169,12 +152,7 @@ try {
 
     const result = spawnSync(
       process.execPath,
-      [
-        resolve('node_modules/vite/bin/vite.js'),
-        'build',
-        '--outDir',
-        outDir,
-      ],
+      [resolve('node_modules/vite/bin/vite.js'), 'build', '--outDir', outDir],
       {
         env: {
           ...cleanEnv,
@@ -191,27 +169,16 @@ try {
     assert.ifError(result.error);
     assert.equal(result.signal, null);
 
-    const output =
-      (result.stdout ?? '') + (result.stderr ?? '');
+    const output = (result.stdout ?? '') + (result.stderr ?? '');
 
-    assert.ok(
-      !output.includes(sentinel),
-      `${test.id}: private sentinel exposed in output`
-    );
+    assert.ok(!output.includes(sentinel), `${test.id}: private sentinel exposed in output`);
 
     const index = join(outDir, 'index.html');
 
     if (test.valid) {
-      assert.equal(
-        result.status,
-        0,
-        `${test.id}: valid build failed`
-      );
+      assert.equal(result.status, 0, `${test.id}: valid build failed`);
 
-      assert.ok(
-        existsSync(index),
-        `${test.id}: missing index.html`
-      );
+      assert.ok(existsSync(index), `${test.id}: missing index.html`);
 
       const artifacts = readArtifacts(outDir);
 
@@ -222,69 +189,42 @@ try {
         );
       }
 
-      const configArtifact = artifacts.find(
-        (path) =>
-          /config-global-.*\.js$/.test(path)
-      );
+      const configArtifact = artifacts.find((path) => /config-global-.*\.js$/.test(path));
 
-      assert.ok(
-        configArtifact,
-        `${test.id}: missing public configuration artifact`
-      );
+      assert.ok(configArtifact, `${test.id}: missing public configuration artifact`);
 
-      const config = readFileSync(
-        configArtifact,
-        'utf8'
-      );
+      const config = readFileSync(configArtifact, 'utf8');
 
       for (const value of Object.values(test.env)) {
-        assert.ok(
-          config.includes(value),
-          `${test.id}: expected public configuration missing`
-        );
+        assert.ok(config.includes(value), `${test.id}: expected public configuration missing`);
       }
     } else {
-      assert.equal(
-        result.status,
-        1,
-        `${test.id}: expected build failure`
-      );
+      assert.equal(result.status, 1, `${test.id}: expected build failure`);
+
+      assert.ok(!existsSync(index), `${test.id}: unexpected application artifact`);
 
       assert.ok(
-        !existsSync(index),
-        `${test.id}: unexpected application artifact`
-      );
-
-      assert.ok(
-        !existsSync(outDir) ||
-        readdirSync(outDir).length === 0,
+        !existsSync(outDir) || readdirSync(outDir).length === 0,
         `${test.id}: unexpected output files`
       );
 
-      assert.ok(
-        output.includes(test.field),
-        `${test.id}: incorrect configuration diagnostic`
-      );
+      assert.ok(output.includes(test.field), `${test.id}: incorrect configuration diagnostic`);
 
       assert.ok(
         output.includes('Invalid frontend configuration:') ||
-        output.includes('Invalid Vite configuration:'),
+          output.includes('Invalid Vite configuration:'),
         `${test.id}: unexpected failure reason`
       );
     }
 
     passed++;
 
-    console.log(
-      `PASS: CP-BUILD-${test.id} - ${test.name}`
-    );
+    console.log(`PASS: CP-BUILD-${test.id} - ${test.name}`);
   }
 
   assert.equal(passed, cases.length);
 
-  console.log(
-    `PASS: ${passed}/${cases.length} build environment checks`
-  );
+  console.log(`PASS: ${passed}/${cases.length} build environment checks`);
 } finally {
   rmSync(temporaryRoot, {
     recursive: true,

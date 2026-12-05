@@ -7,9 +7,7 @@ import { validateEnvironment } from './env.validation.js';
     ConfigModule.forRoot({
       cache: true,
       skipProcessEnv: true,
-      ignoreEnvFile:
-        process.env.NODE_ENV === 'test' ||
-        process.env.NODE_ENV === 'production',
+      ignoreEnvFile: process.env.NODE_ENV === 'test' || process.env.NODE_ENV === 'production',
       validate: validateEnvironment,
     }),
   ],

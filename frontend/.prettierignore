@@ -9,3 +9,9 @@ public/*
 yarn.lock
 package-lock.json
 jsconfig.json
+
+# EnJuego: private environment and generated artifacts
+coverage/
+.env
+.env.*
+*.tsbuildinfo

@@ -50,3 +50,18 @@ Todos los derechos reservados.
 ## Configuración de variables de entorno
 
 [Configuración de variables de entorno](docs/development/environment-configuration.md)
+
+## Calidad de código — HU-007
+
+Controles de TypeScript, linting y Prettier.
+
+Desde la raíz del repositorio:
+
+    npm ci
+    npm --prefix frontend ci
+    npm --prefix backend ci
+    npm run quality
+
+Husky y Commitlint validan los commits locales.
+
+Consulta la [guía de calidad](docs/development/code-quality.md).

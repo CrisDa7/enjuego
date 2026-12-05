@@ -13,7 +13,8 @@ function containsControlCharacters(value: string): boolean {
 export function parseStrictHttpUrl(value: string): URL | null {
   if (
     !/^https?:\/\/[^/]/.test(value) ||
-    /[\s\\?#]/.test(value) || containsControlCharacters(value)
+    /[\s\\?#]/.test(value) ||
+    containsControlCharacters(value)
   ) {
     return null;
   }
@@ -40,15 +41,9 @@ export function parseStrictHttpUrl(value: string): URL | null {
 
     const pathStart = value.indexOf('/', value.indexOf('://') + 3);
 
-    const rawPath = pathStart === -1
-      ? '/'
-      : value.slice(pathStart);
+    const rawPath = pathStart === -1 ? '/' : value.slice(pathStart);
 
-    if (
-      rawPath !== url.pathname ||
-      rawPath.includes('//') ||
-      /%(?:2e|2f|5c|25)/i.test(rawPath)
-    ) {
+    if (rawPath !== url.pathname || rawPath.includes('//') || /%(?:2e|2f|5c|25)/i.test(rawPath)) {
       return null;
     }
 

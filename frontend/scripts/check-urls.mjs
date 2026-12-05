@@ -9,10 +9,7 @@ for (const file of [
   '.env.environment-check',
   '.env.environment-check.local',
 ]) {
-  assert.ok(
-    !existsSync(file),
-    `Archivo de entorno interfiere con pruebas: ${file}`
-  );
+  assert.ok(!existsSync(file), `Archivo de entorno interfiere con pruebas: ${file}`);
 }
 
 const cleanEnv = Object.fromEntries(
@@ -80,40 +77,27 @@ const cases = [
 let passed = 0;
 
 for (const [id, field, value, valid] of cases) {
-  const result = spawnSync(
-    process.execPath,
-    [resolve('scripts/resolve-environment.mjs')],
-    {
-      env: {
-        ...cleanEnv,
-        VITE_APP_ENV: 'development',
-        [field]: value,
-      },
-      encoding: 'utf8',
-      timeout: 30000,
-    }
-  );
+  const result = spawnSync(process.execPath, [resolve('scripts/resolve-environment.mjs')], {
+    env: {
+      ...cleanEnv,
+      VITE_APP_ENV: 'development',
+      [field]: value,
+    },
+    encoding: 'utf8',
+    timeout: 30000,
+  });
 
   assert.ifError(result.error);
   assert.equal(result.signal, null, `${id}: proceso interrumpido`);
 
   const output = (result.stdout ?? '') + (result.stderr ?? '');
 
-  assert.ok(
-    !output.includes('user:password@'),
-    `${id}: credenciales ficticias expuestas`
-  );
+  assert.ok(!output.includes('user:password@'), `${id}: credenciales ficticias expuestas`);
 
   if (valid) {
-    assert.equal(
-      result.status,
-      0,
-      `${id}: URL valida rechazada`
-    );
+    assert.equal(result.status, 0, `${id}: URL valida rechazada`);
 
-    const data = JSON.parse(
-      result.stdout.trim().split('\n').at(-1)
-    );
+    const data = JSON.parse(result.stdout.trim().split('\n').at(-1));
 
     if (field === 'DEV_API_PROXY_TARGET') {
       assert.equal(data.proxy, value, `${id}: proxy inesperado`);
@@ -121,29 +105,20 @@ for (const [id, field, value, valid] of cases) {
       assert.equal(data.env[field], value, `${id}: URL inesperada`);
     }
   } else {
-    assert.equal(
-      result.status,
-      2,
-      `${id}: se esperaba rechazo de configuracion`
-    );
+    assert.equal(result.status, 2, `${id}: se esperaba rechazo de configuracion`);
 
-    assert.ok(
-      result.stderr.includes(field),
-      `${id}: campo incorrecto en diagnostico`
-    );
+    assert.ok(result.stderr.includes(field), `${id}: campo incorrecto en diagnostico`);
 
     assert.ok(
       result.stderr.includes('Invalid frontend configuration:') ||
-      result.stderr.includes('Invalid Vite configuration:'),
+        result.stderr.includes('Invalid Vite configuration:'),
       `${id}: diagnostico inesperado`
     );
   }
 
   passed++;
 
-  console.log(
-    `PASS: CP-URL-${id} - ${field} - ${valid ? 'aceptada' : 'rechazada'}`
-  );
+  console.log(`PASS: CP-URL-${id} - ${field} - ${valid ? 'aceptada' : 'rechazada'}`);
 }
 
 assert.equal(passed, cases.length);

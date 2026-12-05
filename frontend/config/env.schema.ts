@@ -2,10 +2,7 @@ import { z } from 'zod';
 
 import { isApiBaseUrl, isHttpUrl } from './url.validation';
 
-const apiBaseUrlSchema = z
-  .string()
-  .min(1)
-  .refine(isApiBaseUrl, 'Invalid API base URL');
+const apiBaseUrlSchema = z.string().min(1).refine(isApiBaseUrl, 'Invalid API base URL');
 
 export const frontendEnvironmentSchema = z
   .object({
@@ -15,10 +12,7 @@ export const frontendEnvironmentSchema = z
 
     VITE_API_BASE_URL: apiBaseUrlSchema.default('/api/v1'),
 
-    VITE_PUBLIC_APP_URL: z
-      .string()
-      .refine(isHttpUrl, 'Invalid public application URL')
-      .optional(),
+    VITE_PUBLIC_APP_URL: z.string().refine(isHttpUrl, 'Invalid public application URL').optional(),
   })
   .superRefine((env, ctx) => {
     if (env.VITE_APP_ENV === 'production' || env.VITE_APP_ENV === 'staging') {

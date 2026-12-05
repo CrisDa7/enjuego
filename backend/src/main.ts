@@ -7,8 +7,7 @@ import type { Environment } from './config/env.schema.js';
 async function bootstrap(): Promise<void> {
   const app = await NestFactory.create(AppModule);
 
-  const config =
-    app.get<ConfigService<Environment, true>>(ConfigService);
+  const config = app.get<ConfigService<Environment, true>>(ConfigService);
 
   configureApplication(app);
 
@@ -16,7 +15,7 @@ async function bootstrap(): Promise<void> {
 
   await app.listen(
     config.getOrThrow('PORT', { infer: true }),
-    config.getOrThrow('HOST', { infer: true }),
+    config.getOrThrow('HOST', { infer: true })
   );
 }
 
