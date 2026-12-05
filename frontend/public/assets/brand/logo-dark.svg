@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+    width="230" height="48" viewBox="0 0 230 48">
+    <g transform="translate(2 2)">
+        <path fill="#B5FF00" d="M13 3H48L43 11H17L13 17H39L34 25H9L4 33H30L25 41H0L7 25H2Z"/>
+    </g>
+    <text x="58" y="35"
+        fill="#212B36"
+        font-family="Arial, Helvetica, sans-serif"
+        font-size="32"
+        font-weight="700"
+        font-style="italic">EnJuego</text>
+</svg>
