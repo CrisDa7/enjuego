@@ -38,3 +38,6 @@ Thumbs.db
 # Temporary files
 tmp/
 temp/
+
+# Prisma generated client
+/backend/src/generated/prisma/

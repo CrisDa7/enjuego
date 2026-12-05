@@ -3,6 +3,7 @@ import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import { AppModule } from '../src/app.module.js';
+import { PrismaService } from '../src/modules/database/prisma.service.js';
 import { API_PREFIX } from '../src/common/constants/api.constants.js';
 
 describe('Health endpoint (e2e)', () => {
@@ -11,7 +12,13 @@ describe('Health endpoint (e2e)', () => {
   beforeAll(async () => {
     const moduleFixture: TestingModule = await Test.createTestingModule({
       imports: [AppModule],
-    }).compile();
+    })
+      .overrideProvider(PrismaService)
+      .useValue({
+        onModuleInit: async () => {},
+        onModuleDestroy: async () => {},
+      })
+      .compile();
 
     app = moduleFixture.createNestApplication();
     app.setGlobalPrefix(API_PREFIX);
