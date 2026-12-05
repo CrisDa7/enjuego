@@ -33,7 +33,7 @@ npm run build
 ## Estado
 
 Backend en desarrollo.
-PostgreSQL y Prisma pendientes de integración.
+PostgreSQL y Prisma integrados y validados.
 
 ## Calidad de código — HU-007
 

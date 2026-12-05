@@ -9,7 +9,7 @@
 - Producto: EnJuego.
 - Organización: CK Systems.
 - Estado técnico: validado para desarrollo local.
-- Integración y cierre administrativo: pendientes.
+- Integración y cierre administrativo: consultar el historial Git y la hoja de gestión maestra.
 
 ## 2. Objetivo
 
