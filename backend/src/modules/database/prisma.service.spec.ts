@@ -17,7 +17,7 @@ describe('PrismaService', () => {
       validateEnvironment({
         NODE_ENV: 'test',
         APP_ENV: 'test',
-        DATABASE_URL: 'postgresql://test:test@127.0.0.1:5438/enjuego_test',
+        DATABASE_URL: 'postgresql://test:test@127.0.0.1:1/enjuego_test',
       })
     );
 
@@ -77,14 +77,14 @@ describe('PrismaService', () => {
     expect(process.env.DATABASE_CONNECTION_TIMEOUT_MS).toBeUndefined();
 
     expect(config.getOrThrow('DATABASE_URL', { infer: true })).toBe(
-      'postgresql://test:test@127.0.0.1:5438/enjuego_test'
+      'postgresql://test:test@127.0.0.1:1/enjuego_test'
     );
 
     expect(config.getOrThrow('DATABASE_CONNECTION_TIMEOUT_MS', { infer: true })).toBe(5000);
   });
 
   it('should consume explicit validated database configuration', async () => {
-    const databaseUrl = 'postgresql://test:test@127.0.0.1:5438/enjuego_test';
+    const databaseUrl = 'postgresql://test:test@127.0.0.1:1/enjuego_test';
 
     const customConfig = new ConfigService<Environment, true>(
       validateEnvironment({
@@ -114,7 +114,7 @@ describe('PrismaService', () => {
 
   it('should reject missing timeout configuration', () => {
     vi.spyOn(config, 'getOrThrow')
-      .mockReturnValueOnce('postgresql://test:test@127.0.0.1:5438/enjuego_test')
+      .mockReturnValueOnce('postgresql://test:test@127.0.0.1:1/enjuego_test')
       .mockImplementationOnce(() => {
         throw new Error('DATABASE_CONNECTION_TIMEOUT_MS is required');
       });

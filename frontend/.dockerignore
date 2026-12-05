@@ -11,3 +11,9 @@ coverage
 *.log
 npm-debug.log*
 .DS_Store
+
+# Playwright testing artifacts
+.e2e-dist
+playwright-report
+test-results
+playwright/.cache

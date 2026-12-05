@@ -639,3 +639,16 @@ sobre el comportamiento del sistema.
 
 Este documento no representa pruebas ejecutadas,
 cobertura obtenida ni funcionalidades implementadas.
+
+
+## Actualización de implementación HU-008
+
+La infraestructura implementada utiliza Vitest tanto en frontend
+como en backend, Supertest para integración HTTP y Playwright
+para las pruebas de navegador.
+
+Las referencias a Jest corresponden a la planificación original.
+
+Consultar la [guía de pruebas automatizadas](automated-testing.md)
+para conocer las versiones, comandos, cobertura y resultados
+realmente validados.

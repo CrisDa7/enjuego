@@ -11,12 +11,12 @@ import { createTypeScriptImportResolver } from 'eslint-import-resolver-typescrip
 
 export default [
   {
-    ignores: ['dist/**', 'build/**', 'node_modules/**', 'public/**'],
+    ignores: ['dist/**', 'build/**', 'node_modules/**', 'public/**', 'coverage/**'],
   },
   eslintJs.configs.recommended,
   ...tseslint.configs.recommended,
   {
-    files: ['src/**/*.{js,jsx,ts,tsx}'],
+    files: ['src/**/*.{js,jsx,ts,tsx}', 'tests/**/*.{ts,tsx}', 'e2e/**/*.ts'],
     languageOptions: {
       globals: {
         ...globals.browser,
@@ -431,7 +431,14 @@ export default [
   },
 
   {
-    files: ['config/**/*.ts', 'scripts/**/*.mjs', '*.config.mjs', 'vite.config.ts'],
+    files: [
+      'config/**/*.ts',
+      'scripts/**/*.mjs',
+      '*.config.mjs',
+      'vite.config.ts',
+      'vitest.config.ts',
+      'playwright.config.ts',
+    ],
     languageOptions: {
       globals: globals.node,
     },

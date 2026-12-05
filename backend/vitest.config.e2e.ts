@@ -7,7 +7,7 @@ export default defineConfig({
     env: {
       NODE_ENV: 'test',
       APP_ENV: 'test',
-      DATABASE_URL: 'postgresql://test:test@127.0.0.1:5438/enjuego_test',
+      DATABASE_URL: 'postgresql://test:test@127.0.0.1:1/enjuego_test',
       HOST: '127.0.0.1',
       PORT: '3000',
       DATABASE_CONNECTION_TIMEOUT_MS: '5000',
@@ -17,5 +17,27 @@ export default defineConfig({
     },
     root: './',
     include: ['**/*.e2e-spec.ts'],
+    coverage: {
+      thresholds: {
+        statements: 64.51,
+        branches: 64.93,
+        functions: 73.91,
+        lines: 64.83,
+        '**/configure-application.ts': { lines: 100 },
+        '**/health.controller.ts': { lines: 100 },
+        '**/health.service.ts': { lines: 100 },
+      },
+      provider: 'v8',
+      include: ['src/**/*.ts'],
+      exclude: [
+        'src/generated/**',
+        '**/*.spec.ts',
+        '**/*.e2e-spec.ts',
+        '**/*.integration-spec.ts',
+        '**/*.d.ts',
+      ],
+      reporter: ['text', 'html', 'json-summary', 'json', 'lcov'],
+      reportsDirectory: 'coverage/http',
+    },
   },
 });
