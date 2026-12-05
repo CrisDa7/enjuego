@@ -1,0 +1,13 @@
+node_modules
+dist
+coverage
+.git
+.gitignore
+.env
+.env.*
+.npmrc
+src/generated/
+*.tsbuildinfo
+*.log
+npm-debug.log*
+.DS_Store

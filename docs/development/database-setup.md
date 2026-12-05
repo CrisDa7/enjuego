@@ -12,9 +12,9 @@
 
 | Tecnologia | Version |
 |---|---|
-| Node.js | 24.22.3 |
+| Node.js | 24.23.0 |
 | npm | 11.19.1 |
-| PostgreSQL | 16.14 |
+| PostgreSQL | 16.16 |
 | Prisma CLI | 7.10.1 |
 | Prisma Client | 7.10.1 |
 | Prisma Adapter PG | 7.10.1 |

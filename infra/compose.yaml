@@ -2,7 +2,10 @@ name: enjuego-platform
 
 services:
   postgres:
-    image: postgres:16-alpine
+    image: enjuego-postgres:16-dev
+    build:
+      context: ./postgres
+      dockerfile: Dockerfile
     restart: unless-stopped
 
     environment:
@@ -24,6 +27,52 @@ services:
       timeout: 5s
       retries: 10
       start_period: 10s
+
+
+  backend:
+    image: enjuego-backend:0.1.0-dev
+
+    build:
+      context: ../backend
+      dockerfile: Dockerfile
+
+    restart: unless-stopped
+    init: true
+
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      PORT: 3000
+      DATABASE_URL: "postgresql://${POSTGRES_USER:?Required}:${POSTGRES_PASSWORD:?Required}@postgres:5432/${POSTGRES_DB:?Required}?schema=public"
+
+    ports:
+      - "127.0.0.1:${BACKEND_PORT:-5056}:3000"
+
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+    security_opt:
+      - no-new-privileges:true
+
+  frontend:
+    image: enjuego-frontend:0.1.0-dev
+
+    build:
+      context: ../frontend
+      dockerfile: Dockerfile
+
+    restart: unless-stopped
+
+    ports:
+      - "127.0.0.1:${FRONTEND_PORT:-3045}:80"
+
+    depends_on:
+      backend:
+        condition: service_healthy
+
+    security_opt:
+      - no-new-privileges:true
 
 volumes:
   postgres_data:

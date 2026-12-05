@@ -17,7 +17,7 @@ Un producto de CK Systems.
 
 ## Entorno de referencia
 
-- Node.js 24.22.3
+- Node.js 24.23.0
 - npm 11.19.1
 
 ## Instalación

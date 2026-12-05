@@ -63,5 +63,9 @@
     "vite": "^6.2.5",
     "vite-plugin-checker": "^0.9.1"
   },
-  "license": "UNLICENSED"
+  "license": "UNLICENSED",
+  "allowScripts": {
+    "@swc/core@1.11.16": true,
+    "esbuild@0.25.2": true
+  }
 }
