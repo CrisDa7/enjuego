@@ -57,51 +57,33 @@ describe('Health endpoint (e2e)', () => {
 
   describe('Configuration integration', () => {
     it('should expose validated application configuration', () => {
-      const config =
-        app.get<ConfigService<Environment, true>>(ConfigService);
+      const config = app.get<ConfigService<Environment, true>>(ConfigService);
 
-      expect(
-        config.getOrThrow('APP_ENV', { infer: true }),
-      ).toBe('test');
+      expect(config.getOrThrow('APP_ENV', { infer: true })).toBe('test');
     });
 
     it('should expose the validated runtime environment', () => {
-      const config =
-        app.get<ConfigService<Environment, true>>(ConfigService);
+      const config = app.get<ConfigService<Environment, true>>(ConfigService);
 
-      expect(
-        config.getOrThrow('NODE_ENV', { infer: true }),
-      ).toBe('test');
+      expect(config.getOrThrow('NODE_ENV', { infer: true })).toBe('test');
     });
 
     it('should expose the port as a number', () => {
-      const config =
-        app.get<ConfigService<Environment, true>>(ConfigService);
+      const config = app.get<ConfigService<Environment, true>>(ConfigService);
 
-      expect(
-        config.getOrThrow('PORT', { infer: true }),
-      ).toBe(3000);
+      expect(config.getOrThrow('PORT', { infer: true })).toBe(3000);
     });
 
     it('should expose the database timeout as a number', () => {
-      const config =
-        app.get<ConfigService<Environment, true>>(ConfigService);
+      const config = app.get<ConfigService<Environment, true>>(ConfigService);
 
-      expect(
-        config.getOrThrow(
-          'DATABASE_CONNECTION_TIMEOUT_MS',
-          { infer: true },
-        ),
-      ).toBe(5000);
+      expect(config.getOrThrow('DATABASE_CONNECTION_TIMEOUT_MS', { infer: true })).toBe(5000);
     });
 
     it('should expose CORS origins as an array', () => {
-      const config =
-        app.get<ConfigService<Environment, true>>(ConfigService);
+      const config = app.get<ConfigService<Environment, true>>(ConfigService);
 
-      expect(
-        config.getOrThrow('CORS_ORIGINS', { infer: true }),
-      ).toEqual(['http://localhost:3039']);
+      expect(config.getOrThrow('CORS_ORIGINS', { infer: true })).toEqual(['http://localhost:3039']);
     });
 
     it('should allow requests from configured origins', () => {
@@ -109,10 +91,7 @@ describe('Health endpoint (e2e)', () => {
         .get('/api/v1/health')
         .set('Origin', 'http://localhost:3039')
         .expect(200)
-        .expect(
-          'Access-Control-Allow-Origin',
-          'http://localhost:3039',
-        );
+        .expect('Access-Control-Allow-Origin', 'http://localhost:3039');
     });
 
     it('should not grant CORS access to unknown origins', () => {
@@ -121,9 +100,7 @@ describe('Health endpoint (e2e)', () => {
         .set('Origin', 'https://untrusted.example.com')
         .expect(200)
         .expect((response) => {
-          expect(
-            response.headers['access-control-allow-origin'],
-          ).toBeUndefined();
+          expect(response.headers['access-control-allow-origin']).toBeUndefined();
         });
     });
 
@@ -133,10 +110,7 @@ describe('Health endpoint (e2e)', () => {
         .set('Origin', 'http://localhost:3039')
         .set('Access-Control-Request-Method', 'GET')
         .expect(204)
-        .expect(
-          'Access-Control-Allow-Origin',
-          'http://localhost:3039',
-        );
+        .expect('Access-Control-Allow-Origin', 'http://localhost:3039');
     });
 
     it('should not enable cross-origin credentials', () => {
@@ -145,17 +119,12 @@ describe('Health endpoint (e2e)', () => {
         .set('Origin', 'http://localhost:3039')
         .expect(200)
         .expect((response) => {
-          expect(
-            response.headers['access-control-allow-credentials'],
-          ).toBeUndefined();
+          expect(response.headers['access-control-allow-credentials']).toBeUndefined();
         });
     });
 
     it('should allow requests without an Origin header', () => {
-      return request(app.getHttpServer())
-        .get('/api/v1/health')
-        .expect(200);
+      return request(app.getHttpServer()).get('/api/v1/health').expect(200);
     });
   });
-
 });

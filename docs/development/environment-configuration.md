@@ -495,7 +495,7 @@ El entorno actual es de desarrollo local y no constituye
 una certificación de seguridad para producción.
 
 La reconstrucción, auditoría y validación de las imágenes
-finales se realizará antes del cierre formal de HU-006.
+finales se completaron durante el cierre de HU-006.
 
 ## Documentos relacionados
 
@@ -569,7 +569,8 @@ no aprobadas para producción pública.
 Las vulnerabilidades residuales deben reevaluarse antes
 del despliegue productivo.
 
-La actualización de ESLint queda pendiente para HU-007.
+La actualización de ESLint se validó durante HU-007.
+Consulta [calidad de código](code-quality.md).
 
 ### Evidencias locales
 

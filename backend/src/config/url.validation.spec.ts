@@ -2,8 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { validateEnvironment } from './env.validation.js';
 
 const validInput = {
-  DATABASE_URL:
-    'postgresql://test:test@127.0.0.1:5438/enjuego_test',
+  DATABASE_URL: 'postgresql://test:test@127.0.0.1:5438/enjuego_test',
 };
 
 describe('Strict public application URL validation', () => {
@@ -44,10 +43,8 @@ describe('Strict public application URL validation', () => {
       validateEnvironment({
         ...validInput,
         PUBLIC_APP_URL: url,
-      }),
-    ).toThrow(
-      /^Invalid environment configuration: PUBLIC_APP_URL$/,
-    );
+      })
+    ).toThrow(/^Invalid environment configuration: PUBLIC_APP_URL$/);
   });
 });
 
@@ -87,23 +84,17 @@ describe('Strict CORS origin validation', () => {
       validateEnvironment({
         ...validInput,
         CORS_ORIGINS: origin,
-      }),
-    ).toThrow(
-      /^Invalid environment configuration: CORS_ORIGINS$/,
-    );
+      })
+    ).toThrow(/^Invalid environment configuration: CORS_ORIGINS$/);
   });
 
   it('should preserve CORS normalization and deduplication', () => {
     const env = validateEnvironment({
       ...validInput,
-      CORS_ORIGINS:
-        'http://localhost:3039, https://example.com, http://localhost:3039',
+      CORS_ORIGINS: 'http://localhost:3039, https://example.com, http://localhost:3039',
     });
 
-    expect(env.CORS_ORIGINS).toEqual([
-      'http://localhost:3039',
-      'https://example.com',
-    ]);
+    expect(env.CORS_ORIGINS).toEqual(['http://localhost:3039', 'https://example.com']);
   });
 });
 
@@ -114,37 +105,21 @@ describe('URL configuration confidentiality', () => {
     expect(() =>
       validateEnvironment({
         ...validInput,
-        PUBLIC_APP_URL:
-          `https://user:${sentinel}@example.com`,
-      }),
-    ).toThrow(
-      /^Invalid environment configuration: PUBLIC_APP_URL$/,
-    );
+        PUBLIC_APP_URL: `https://user:${sentinel}@example.com`,
+      })
+    ).toThrow(/^Invalid environment configuration: PUBLIC_APP_URL$/);
   });
 });
 
-
 describe('Control character URL validation', () => {
-  it.each([
-    0,
-    1,
-    9,
-    10,
-    13,
-    27,
-    31,
-    127,
-  ])('should reject control character code %i', (code) => {
+  it.each([0, 1, 9, 10, 13, 27, 31, 127])('should reject control character code %i', (code) => {
     const character = String.fromCharCode(code);
 
     expect(() =>
       validateEnvironment({
         ...validInput,
-        PUBLIC_APP_URL:
-          `https://example.com/${character}path`,
-      }),
-    ).toThrow(
-      /^Invalid environment configuration: PUBLIC_APP_URL$/,
-    );
+        PUBLIC_APP_URL: `https://example.com/${character}path`,
+      })
+    ).toThrow(/^Invalid environment configuration: PUBLIC_APP_URL$/);
   });
 });

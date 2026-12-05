@@ -7,8 +7,7 @@ export default defineConfig({
     env: {
       NODE_ENV: 'test',
       APP_ENV: 'test',
-      DATABASE_URL:
-        'postgresql://test:test@127.0.0.1:5438/enjuego_test',
+      DATABASE_URL: 'postgresql://test:test@127.0.0.1:5438/enjuego_test',
       HOST: '127.0.0.1',
       PORT: '3000',
       DATABASE_CONNECTION_TIMEOUT_MS: '5000',

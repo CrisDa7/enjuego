@@ -17,9 +17,8 @@ describe('PrismaService', () => {
       validateEnvironment({
         NODE_ENV: 'test',
         APP_ENV: 'test',
-        DATABASE_URL:
-          'postgresql://test:test@127.0.0.1:5438/enjuego_test',
-      }),
+        DATABASE_URL: 'postgresql://test:test@127.0.0.1:5438/enjuego_test',
+      })
     );
 
     service = new PrismaService(config);
@@ -47,9 +46,7 @@ describe('PrismaService', () => {
       throw new Error('DATABASE_URL is required');
     });
 
-    expect(() => new PrismaService(config)).toThrow(
-      'DATABASE_URL is required',
-    );
+    expect(() => new PrismaService(config)).toThrow('DATABASE_URL is required');
   });
 
   it('should connect during module initialization', async () => {
@@ -61,9 +58,7 @@ describe('PrismaService', () => {
   });
 
   it('should disconnect during module destruction', async () => {
-    const disconnect = vi
-      .spyOn(service, '$disconnect')
-      .mockResolvedValue(undefined);
+    const disconnect = vi.spyOn(service, '$disconnect').mockResolvedValue(undefined);
 
     await service.onModuleDestroy();
 
@@ -71,39 +66,25 @@ describe('PrismaService', () => {
   });
 
   it('should propagate database connection failures', async () => {
-    vi.spyOn(service, '$connect').mockRejectedValue(
-      new Error('Database unavailable'),
-    );
+    vi.spyOn(service, '$connect').mockRejectedValue(new Error('Database unavailable'));
 
-    await expect(service.onModuleInit()).rejects.toThrow(
-      'Database unavailable',
-    );
+    await expect(service.onModuleInit()).rejects.toThrow('Database unavailable');
   });
 
   it('should isolate external database environment variables', () => {
     expect(process.env.DATABASE_URL).toBeUndefined();
 
-    expect(
-      process.env.DATABASE_CONNECTION_TIMEOUT_MS,
-    ).toBeUndefined();
+    expect(process.env.DATABASE_CONNECTION_TIMEOUT_MS).toBeUndefined();
 
-    expect(
-      config.getOrThrow('DATABASE_URL', { infer: true }),
-    ).toBe(
-      'postgresql://test:test@127.0.0.1:5438/enjuego_test',
+    expect(config.getOrThrow('DATABASE_URL', { infer: true })).toBe(
+      'postgresql://test:test@127.0.0.1:5438/enjuego_test'
     );
 
-    expect(
-      config.getOrThrow(
-        'DATABASE_CONNECTION_TIMEOUT_MS',
-        { infer: true },
-      ),
-    ).toBe(5000);
+    expect(config.getOrThrow('DATABASE_CONNECTION_TIMEOUT_MS', { infer: true })).toBe(5000);
   });
 
   it('should consume explicit validated database configuration', async () => {
-    const databaseUrl =
-      'postgresql://test:test@127.0.0.1:5438/enjuego_test';
+    const databaseUrl = 'postgresql://test:test@127.0.0.1:5438/enjuego_test';
 
     const customConfig = new ConfigService<Environment, true>(
       validateEnvironment({
@@ -111,33 +92,21 @@ describe('PrismaService', () => {
         APP_ENV: 'test',
         DATABASE_URL: databaseUrl,
         DATABASE_CONNECTION_TIMEOUT_MS: '12000',
-      }),
+      })
     );
 
-    const getOrThrow = vi.spyOn(
-      customConfig,
-      'getOrThrow',
-    );
+    const getOrThrow = vi.spyOn(customConfig, 'getOrThrow');
 
     const customService = new PrismaService(customConfig);
 
     try {
-      expect(getOrThrow).toHaveBeenCalledWith(
-        'DATABASE_URL',
-        { infer: true },
-      );
+      expect(getOrThrow).toHaveBeenCalledWith('DATABASE_URL', { infer: true });
 
-      expect(getOrThrow).toHaveBeenCalledWith(
-        'DATABASE_CONNECTION_TIMEOUT_MS',
-        { infer: true },
-      );
+      expect(getOrThrow).toHaveBeenCalledWith('DATABASE_CONNECTION_TIMEOUT_MS', { infer: true });
 
-      expect(
-        customConfig.getOrThrow(
-          'DATABASE_CONNECTION_TIMEOUT_MS',
-          { infer: true },
-        ),
-      ).toBe(12000);
+      expect(customConfig.getOrThrow('DATABASE_CONNECTION_TIMEOUT_MS', { infer: true })).toBe(
+        12000
+      );
     } finally {
       await customService.$disconnect();
     }
@@ -145,18 +114,11 @@ describe('PrismaService', () => {
 
   it('should reject missing timeout configuration', () => {
     vi.spyOn(config, 'getOrThrow')
-      .mockReturnValueOnce(
-        'postgresql://test:test@127.0.0.1:5438/enjuego_test',
-      )
+      .mockReturnValueOnce('postgresql://test:test@127.0.0.1:5438/enjuego_test')
       .mockImplementationOnce(() => {
-        throw new Error(
-          'DATABASE_CONNECTION_TIMEOUT_MS is required',
-        );
+        throw new Error('DATABASE_CONNECTION_TIMEOUT_MS is required');
       });
 
-    expect(() => new PrismaService(config)).toThrow(
-      'DATABASE_CONNECTION_TIMEOUT_MS is required',
-    );
+    expect(() => new PrismaService(config)).toThrow('DATABASE_CONNECTION_TIMEOUT_MS is required');
   });
-
 });

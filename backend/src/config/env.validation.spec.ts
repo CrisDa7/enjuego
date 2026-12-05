@@ -2,8 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { validateEnvironment } from './env.validation.js';
 
 const validInput = {
-  DATABASE_URL:
-    'postgresql://test:test@127.0.0.1:5438/enjuego_test',
+  DATABASE_URL: 'postgresql://test:test@127.0.0.1:5438/enjuego_test',
 };
 
 describe('Environment validation', () => {
@@ -29,22 +28,17 @@ describe('Environment validation', () => {
     expect(env.DATABASE_CONNECTION_TIMEOUT_MS).toBe(10000);
   });
 
-  it.each(['0', '-1', '65536', 'abc', '3.5', ''])(
-    'should reject invalid port %s',
-    (port) => {
-      expect(() =>
-        validateEnvironment({
-          ...validInput,
-          PORT: port,
-        }),
-      ).toThrow('PORT');
-    },
-  );
+  it.each(['0', '-1', '65536', 'abc', '3.5', ''])('should reject invalid port %s', (port) => {
+    expect(() =>
+      validateEnvironment({
+        ...validInput,
+        PORT: port,
+      })
+    ).toThrow('PORT');
+  });
 
   it('should reject missing database URL', () => {
-    expect(() => validateEnvironment({})).toThrow(
-      'DATABASE_URL',
-    );
+    expect(() => validateEnvironment({})).toThrow('DATABASE_URL');
   });
 
   it.each([
@@ -58,7 +52,7 @@ describe('Environment validation', () => {
     expect(() =>
       validateEnvironment({
         DATABASE_URL: url,
-      }),
+      })
     ).toThrow('DATABASE_URL');
   });
 
@@ -67,7 +61,7 @@ describe('Environment validation', () => {
       validateEnvironment({
         ...validInput,
         NODE_ENV: 'unknown',
-      }),
+      })
     ).toThrow('NODE_ENV');
   });
 
@@ -76,7 +70,7 @@ describe('Environment validation', () => {
       validateEnvironment({
         ...validInput,
         APP_ENV: 'unknown',
-      }),
+      })
     ).toThrow('APP_ENV');
   });
 
@@ -85,7 +79,7 @@ describe('Environment validation', () => {
       validateEnvironment({
         ...validInput,
         HOST: 'https://localhost',
-      }),
+      })
     ).toThrow('HOST');
   });
 
@@ -104,14 +98,10 @@ describe('Environment validation', () => {
   it('should normalize and deduplicate CORS origins', () => {
     const env = validateEnvironment({
       ...validInput,
-      CORS_ORIGINS:
-        'http://localhost:3039, https://example.com, http://localhost:3039',
+      CORS_ORIGINS: 'http://localhost:3039, https://example.com, http://localhost:3039',
     });
 
-    expect(env.CORS_ORIGINS).toEqual([
-      'http://localhost:3039',
-      'https://example.com',
-    ]);
+    expect(env.CORS_ORIGINS).toEqual(['http://localhost:3039', 'https://example.com']);
   });
 
   it.each([
@@ -125,7 +115,7 @@ describe('Environment validation', () => {
       validateEnvironment({
         ...validInput,
         CORS_ORIGINS: origins,
-      }),
+      })
     ).toThrow('CORS_ORIGINS');
   });
 
@@ -134,7 +124,7 @@ describe('Environment validation', () => {
       validateEnvironment({
         ...validInput,
         DATABASE_CONNECTION_TIMEOUT_MS: '0',
-      }),
+      })
     ).toThrow('DATABASE_CONNECTION_TIMEOUT_MS');
   });
 
@@ -143,7 +133,7 @@ describe('Environment validation', () => {
       validateEnvironment({
         ...validInput,
         LOG_LEVEL: 'unknown',
-      }),
+      })
     ).toThrow('LOG_LEVEL');
   });
 
@@ -154,7 +144,7 @@ describe('Environment validation', () => {
         APP_ENV: 'production',
         PUBLIC_APP_URL: 'https://example.com',
         CORS_ORIGINS: 'https://example.com',
-      }),
+      })
     ).toThrow('NODE_ENV');
   });
 
@@ -164,7 +154,7 @@ describe('Environment validation', () => {
         ...validInput,
         NODE_ENV: 'production',
         APP_ENV: 'production',
-      }),
+      })
     ).toThrow('PUBLIC_APP_URL');
   });
 
@@ -186,10 +176,8 @@ describe('Environment validation', () => {
     expect(() =>
       validateEnvironment({
         DATABASE_URL: `invalid://${secret}`,
-      }),
-    ).toThrow(
-      /^Invalid environment configuration: DATABASE_URL$/,
-    );
+      })
+    ).toThrow(/^Invalid environment configuration: DATABASE_URL$/);
   });
 
   it('should exclude unrelated environment variables', () => {
@@ -208,37 +196,31 @@ describe('Deployment environment validation', () => {
       validateEnvironment({
         ...validInput,
         NODE_ENV: 'production',
-      }),
+      })
     ).toThrow('APP_ENV');
   });
 
-  it.each(['production', 'staging'])(
-    'should require explicit public URL in %s',
-    (appEnv) => {
-      expect(() =>
-        validateEnvironment({
-          ...validInput,
-          NODE_ENV: 'production',
-          APP_ENV: appEnv,
-          CORS_ORIGINS: 'https://example.com',
-        }),
-      ).toThrow('PUBLIC_APP_URL');
-    },
-  );
+  it.each(['production', 'staging'])('should require explicit public URL in %s', (appEnv) => {
+    expect(() =>
+      validateEnvironment({
+        ...validInput,
+        NODE_ENV: 'production',
+        APP_ENV: appEnv,
+        CORS_ORIGINS: 'https://example.com',
+      })
+    ).toThrow('PUBLIC_APP_URL');
+  });
 
-  it.each(['production', 'staging'])(
-    'should require explicit CORS origins in %s',
-    (appEnv) => {
-      expect(() =>
-        validateEnvironment({
-          ...validInput,
-          NODE_ENV: 'production',
-          APP_ENV: appEnv,
-          PUBLIC_APP_URL: 'https://example.com',
-        }),
-      ).toThrow('CORS_ORIGINS');
-    },
-  );
+  it.each(['production', 'staging'])('should require explicit CORS origins in %s', (appEnv) => {
+    expect(() =>
+      validateEnvironment({
+        ...validInput,
+        NODE_ENV: 'production',
+        APP_ENV: appEnv,
+        PUBLIC_APP_URL: 'https://example.com',
+      })
+    ).toThrow('CORS_ORIGINS');
+  });
 
   it('should reject insecure staging configuration', () => {
     expect(() =>
@@ -248,7 +230,7 @@ describe('Deployment environment validation', () => {
         APP_ENV: 'staging',
         PUBLIC_APP_URL: 'http://example.com',
         CORS_ORIGINS: 'https://example.com',
-      }),
+      })
     ).toThrow('PUBLIC_APP_URL');
   });
 

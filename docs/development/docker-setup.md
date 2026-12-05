@@ -538,3 +538,17 @@ de este procedimiento.
 
 La existencia de etiquetas de recuperación no demuestra
 que se haya ensayado una reversión completa.
+
+## Actualización HU-007
+
+Frontend y backend reconstruidos, auditados y validados.
+
+PostgreSQL conserva su contenedor, imagen y volumen.
+
+Activación: 7/7 comprobaciones HTTP y conexión real a PostgreSQL aprobadas.
+
+Aceptación exclusiva para desarrollo local.
+
+Persisten riesgos residuales antes de producción.
+
+Consulta [calidad de código](code-quality.md).

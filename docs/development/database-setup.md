@@ -206,8 +206,8 @@ durante HU-009.
 ## 13. Actividades posteriores
 
 - HU-005: entorno Docker completado.
-- HU-006: centralizar variables de entorno.
-- HU-007: consolidar calidad de codigo.
+- HU-006: variables de entorno centralizadas.
+- HU-007: calidad de código validada técnicamente.
 - HU-008: consolidar pruebas automatizadas.
 - HU-009: configurar integracion continua.
 - HU-010: manejo global de errores.
