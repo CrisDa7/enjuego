@@ -7,7 +7,7 @@ Plataforma SaaS para la gestión integral de campeonatos deportivos.
 CK Systems
 Ingeniería de software e innovación digital.
 
-## Características principales
+## Características previstas del producto
 
 - Arquitectura multiempresa.
 - Plataforma multideportiva.
@@ -23,7 +23,7 @@ Ingeniería de software e innovación digital.
 - Portal público de competiciones.
 - Roles y permisos escalables.
 
-## Arquitectura propuesta
+## Arquitectura tecnológica
 
 - Frontend: React, TypeScript, Vite y Material UI.
 - Backend: NestJS y TypeScript.
@@ -33,9 +33,20 @@ Ingeniería de software e innovación digital.
 
 ## Estado
 
-Sprint 0 - Análisis y preparación del proyecto.
+Sprint 0 - Análisis y preparación: completado.
+
+Sprint 1 - Fundamentos técnicos: en desarrollo.
+
+La plataforma se encuentra en construcción incremental.
+Las funcionalidades de negocio se incorporarán según
+la hoja de ruta y las historias de usuario aprobadas.
 
 ## Propiedad intelectual
 
 Copyright (c) 2026 CK Systems.
 Todos los derechos reservados.
+
+
+## Configuración de variables de entorno
+
+[Configuración de variables de entorno](docs/development/environment-configuration.md)

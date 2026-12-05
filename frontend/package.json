@@ -7,7 +7,7 @@
   "scripts": {
     "dev": "vite",
     "start": "vite preview",
-    "build": "npm run typecheck && npm run lint && vite build",
+    "build": "npm run typecheck && npm run typecheck:config && npm run lint && vite build",
     "lint": "eslint \"src/**/*.{js,jsx,ts,tsx}\"",
     "lint:fix": "eslint --fix \"src/**/*.{js,jsx,ts,tsx}\"",
     "lint:print": "npx eslint --print-config eslint.config.mjs > eslint-show-config.json",
@@ -17,7 +17,11 @@
     "clean": "rm -rf node_modules .next out dist build",
     "tsc:watch": "tsc --noEmit --watch",
     "tsc:print": "npx tsc --showConfig",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "check:env": "node scripts/check-environment.mjs",
+    "typecheck:config": "tsc --noEmit -p tsconfig.node.json && tsc --noEmit --target ES2022 --module ESNext --moduleResolution bundler --skipLibCheck --strict config/env.contract.ts",
+    "check:urls": "node scripts/check-urls.mjs",
+    "check:build-env": "node scripts/check-build-environment.mjs"
   },
   "engines": {
     "node": ">=20"
@@ -61,7 +65,8 @@
     "typescript": "^5.8.2",
     "typescript-eslint": "8.74.0",
     "vite": "^6.2.5",
-    "vite-plugin-checker": "^0.9.1"
+    "vite-plugin-checker": "^0.9.1",
+    "zod": "4.6.7"
   },
   "license": "UNLICENSED",
   "allowScripts": {

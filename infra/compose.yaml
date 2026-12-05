@@ -41,8 +41,13 @@ services:
 
     environment:
       NODE_ENV: production
+      APP_ENV: development
       HOST: 0.0.0.0
       PORT: 3000
+      DATABASE_CONNECTION_TIMEOUT_MS: "${DATABASE_CONNECTION_TIMEOUT_MS:-5000}"
+      LOG_LEVEL: "${LOG_LEVEL:-log}"
+      PUBLIC_APP_URL: "http://localhost:${FRONTEND_PORT:-3045}"
+      CORS_ORIGINS: "http://localhost:${VITE_DEV_PORT:-3039},http://127.0.0.1:${VITE_DEV_PORT:-3039},http://localhost:${FRONTEND_PORT:-3045},http://127.0.0.1:${FRONTEND_PORT:-3045}"
       DATABASE_URL: "postgresql://${POSTGRES_USER:?Required}:${POSTGRES_PASSWORD:?Required}@postgres:5432/${POSTGRES_DB:?Required}?schema=public"
 
     ports:
@@ -61,6 +66,11 @@ services:
     build:
       context: ../frontend
       dockerfile: Dockerfile
+      args:
+        VITE_APP_NAME: EnJuego
+        VITE_APP_ENV: development
+        VITE_API_BASE_URL: /api/v1
+        VITE_PUBLIC_APP_URL: "http://localhost:${FRONTEND_PORT:-3045}"
 
     restart: unless-stopped
 

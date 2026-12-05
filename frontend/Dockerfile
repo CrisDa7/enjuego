@@ -10,6 +10,13 @@ RUN npm ci
 
 COPY . .
 
+# Public build-time configuration.
+# Never pass credentials or private tokens as build arguments.
+ARG VITE_APP_NAME=EnJuego
+ARG VITE_APP_ENV=development
+ARG VITE_API_BASE_URL=/api/v1
+ARG VITE_PUBLIC_APP_URL=http://localhost:3045
+
 RUN npm run build
 
 FROM nginx:stable-alpine@sha256:8eb04fe3b385090e9aa02961f77398ad09b6bf33ab07f6669a5bb7acce22c0d3 AS runtime

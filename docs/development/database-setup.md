@@ -74,7 +74,7 @@ no requieren credenciales reales.
 
 Desde la raiz del repositorio:
 
-    docker compose --env-file infra/.env -f infra/compose.yaml up -d --wait
+    docker compose --env-file infra/.env -f infra/compose.yaml up -d --wait postgres
 
 Verificar el estado:
 
@@ -163,7 +163,7 @@ Overrides temporales:
 Los overrides corrigen vulnerabilidades detectadas
 y deberan revisarse al actualizar las dependencias.
 
-## 11. Pruebas implementadas
+## 11. Resultados históricos de HU-004
 
 | Tipo | Cantidad | Resultado |
 |---|---:|---|
@@ -205,10 +205,23 @@ durante HU-009.
 
 ## 13. Actividades posteriores
 
-- HU-005: completar entorno Docker.
+- HU-005: entorno Docker completado.
 - HU-006: centralizar variables de entorno.
 - HU-007: consolidar calidad de codigo.
 - HU-008: consolidar pruebas automatizadas.
 - HU-009: configurar integracion continua.
 - HU-010: manejo global de errores.
 - Sprint 2: primeras entidades y migraciones reales.
+
+
+## Configuración centralizada del entorno
+
+Para consultar las variables de conexión, su precedencia,
+validación y consumo mediante Prisma, revisar:
+
+[Configuración de variables de entorno](environment-configuration.md).
+
+El comando de inicio de PostgreSQL de esta guía levanta
+únicamente el servicio postgres.
+
+Para iniciar todos los servicios, consultar la guía Docker.

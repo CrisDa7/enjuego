@@ -492,3 +492,49 @@ TLS, observabilidad y recuperacion ante desastres.
 EnJuego - Un producto de CK Systems.
 
 Ingenieria de software e innovacion digital.
+
+
+## 22. Integración de variables de entorno
+
+La configuración incorporada mediante HU-006 se documenta en:
+
+[Configuración de variables de entorno](environment-configuration.md).
+
+El runtime del backend Docker utiliza NODE_ENV=production
+y APP_ENV=development.
+
+Las variables públicas del frontend se incorporan durante
+la construcción de su imagen.
+
+Los contenedores actuales no ejecutan automáticamente
+migraciones durante el arranque.
+
+Los resultados de seguridad de las secciones anteriores
+corresponden a la auditoría histórica de HU-005.
+
+Los identificadores CVE fueron localizados nuevamente
+en los reportes originales durante HU-006.
+
+La situación de seguridad de las imágenes reconstruidas
+debe comprobarse mediante una nueva auditoría.
+
+### Reversión de imágenes de aplicación
+
+Antes de reconstruir las imágenes, conservar sus
+identificadores y etiquetas de recuperación.
+
+Si se requiere una reversión, utilizar un archivo Compose
+de respaldo y un override que seleccione explícitamente
+las imágenes anteriores del backend y frontend.
+
+La recreación debe limitarse a esos dos servicios,
+sin reconstruir imágenes ni modificar PostgreSQL.
+
+Verificar previamente la configuración mediante
+docker compose config --quiet.
+
+No eliminar volúmenes ni revertir PostgreSQL como parte
+de este procedimiento.
+
+La existencia de etiquetas de recuperación no demuestra
+que se haya ensayado una reversión completa.
