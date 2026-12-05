@@ -1,4 +1,3 @@
-import 'dotenv/config';
 import assert from 'node:assert/strict';
 import { NestFactory } from '@nestjs/core';
 import { DatabaseModule } from '../dist/modules/database/database.module.js';
