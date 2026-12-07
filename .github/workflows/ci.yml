@@ -87,6 +87,11 @@ jobs:
       - name: Run code quality checks
         run: npm run quality
 
+      - name: Intentional CI negative validation
+        run: |
+          echo "Intentional failure for HU-009 validation"
+          exit 1
+
   tests:
     name: Automated tests and coverage
     runs-on: ubuntu-24.04
