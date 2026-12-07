@@ -5,6 +5,8 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { DatabaseModule } from '../../src/modules/database/database.module.js';
 import { PrismaService } from '../../src/modules/database/prisma.service.js';
+import { Prisma } from '../../src/generated/prisma/client.js';
+import { createErrorResponse } from '../../src/common/errors/error-response.js';
 
 type DatabaseIdentity = {
   database: string;
@@ -157,6 +159,78 @@ describe('Isolated PostgreSQL integration', () => {
 
   it('CP-DB-I06 remains operational after a query error', async () => {
     await expect(prisma.$queryRaw`SELECT 1 / 0`).rejects.toThrow();
+
+    const rows = await prisma.$queryRaw<{ result: number }[]>`
+      SELECT 42 AS result
+    `;
+
+    expect(rows).toEqual([{ result: 42 }]);
+  });
+
+  async function captureDatabaseError(operation: () => Promise<unknown>): Promise<unknown> {
+    try {
+      await operation();
+    } catch (error) {
+      return error;
+    }
+
+    throw new Error('Expected a real database error');
+  }
+
+  it('CP-DB-I07 normalizes real duplicate key errors safely', async () => {
+    await prisma.$executeRaw`
+      INSERT INTO hu008_probe (id, label)
+      VALUES (4, 'Original')
+    `;
+
+    const error = await captureDatabaseError(
+      () =>
+        prisma.$executeRaw`
+        INSERT INTO hu008_probe (id, label)
+        VALUES (4, 'Duplicate')
+      `
+    );
+
+    expect(error).toBeInstanceOf(Prisma.PrismaClientKnownRequestError);
+
+    expect(error).toMatchObject({
+      code: 'P2010',
+    });
+
+    const response = createErrorResponse(error, '550e8400-e29b-41d4-a716-446655440000');
+
+    expect(response).toMatchObject({
+      success: false,
+      statusCode: 500,
+      code: 'INTERNAL_SERVER_ERROR',
+      message: 'No pudimos completar tu solicitud.',
+    });
+
+    expect(JSON.stringify(response)).not.toContain('hu008_probe');
+    expect(JSON.stringify(response)).not.toContain('P2010');
+
+    const rows = await prisma.$queryRaw<ProbeRow[]>`
+      SELECT id, label FROM hu008_probe WHERE id = 4
+    `;
+
+    expect(rows).toEqual([{ id: 4, label: 'Original' }]);
+  });
+
+  it('CP-DB-I08 normalizes real query errors and preserves database availability', async () => {
+    const error = await captureDatabaseError(() => prisma.$queryRaw`SELECT 1 / 0`);
+
+    expect(error).toBeInstanceOf(Prisma.PrismaClientKnownRequestError);
+
+    const response = createErrorResponse(error, '550e8400-e29b-41d4-a716-446655440000');
+
+    expect(response).toMatchObject({
+      success: false,
+      statusCode: 500,
+      code: 'INTERNAL_SERVER_ERROR',
+      message: 'No pudimos completar tu solicitud.',
+    });
+
+    expect(JSON.stringify(response)).not.toContain('division by zero');
 
     const rows = await prisma.$queryRaw<{ result: number }[]>`
       SELECT 42 AS result
