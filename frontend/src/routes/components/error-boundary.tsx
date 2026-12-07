@@ -1,168 +1,78 @@
-import type { Theme, CSSObject } from '@mui/material/styles';
-
 import { useRouteError, isRouteErrorResponse } from 'react-router';
 
-import GlobalStyles from '@mui/material/GlobalStyles';
+import Box from '@mui/material/Box';
+import Stack from '@mui/material/Stack';
+import Button from '@mui/material/Button';
+import Container from '@mui/material/Container';
+import Typography from '@mui/material/Typography';
 
-// ----------------------------------------------------------------------
+import { ApiError, createHttpError } from 'src/lib/api';
+import { ThemeProvider } from 'src/theme/theme-provider';
+
+import { ErrorFeedback } from 'src/components/error-feedback';
+
+function getErrorStatus(error: unknown): number {
+  const status = isRouteErrorResponse(error)
+    ? error.status
+    : error instanceof ApiError
+      ? error.statusCode
+      : null;
+
+  if (typeof status === 'number' && Number.isInteger(status) && status >= 400 && status <= 599) {
+    return status;
+  }
+
+  return 500;
+}
 
 export function ErrorBoundary() {
-  const error = useRouteError();
+  const error: unknown = useRouteError();
+  const status = getErrorStatus(error);
+  const publicError = error instanceof ApiError ? error : createHttpError(status, null);
+
+  const title = status === 404 ? 'Página no encontrada' : 'Algo salió mal';
 
   return (
-    <>
-      {inputGlobalStyles()}
+    <ThemeProvider>
+      <Box
+        component="main"
+        sx={{
+          minHeight: '100dvh',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          bgcolor: 'background.default',
+          py: 6,
+        }}
+      >
+        <Container maxWidth="sm">
+          <Stack spacing={3} alignItems="center">
+            <Typography variant="h5" sx={{ color: 'primary.main', fontWeight: 800 }}>
+              ENJUEGO
+            </Typography>
 
-      <div className={errorBoundaryClasses.root}>
-        <div className={errorBoundaryClasses.container}>{renderErrorMessage(error)}</div>
-      </div>
-    </>
+            <Typography component="h1" variant="h3" textAlign="center">
+              {title}
+            </Typography>
+
+            <ErrorFeedback error={publicError} />
+
+            <Stack
+              spacing={2}
+              direction={{ xs: 'column', sm: 'row' }}
+              sx={{ width: 1, justifyContent: 'center' }}
+            >
+              <Button variant="contained" size="large" onClick={() => window.location.reload()}>
+                Recargar página
+              </Button>
+
+              <Button href="/" variant="outlined" size="large">
+                Volver al inicio
+              </Button>
+            </Stack>
+          </Stack>
+        </Container>
+      </Box>
+    </ThemeProvider>
   );
 }
-
-// ----------------------------------------------------------------------
-
-function parseStackTrace(stack?: string) {
-  if (!stack) return { filePath: null, functionName: null };
-
-  const filePathMatch = stack.match(/\/src\/[^?]+/);
-  const functionNameMatch = stack.match(/at (\S+)/);
-
-  return {
-    filePath: filePathMatch ? filePathMatch[0] : null,
-    functionName: functionNameMatch ? functionNameMatch[1] : null,
-  };
-}
-
-function renderErrorMessage(error: any) {
-  if (isRouteErrorResponse(error)) {
-    return (
-      <>
-        <h1 className={errorBoundaryClasses.title}>
-          {error.status}: {error.statusText}
-        </h1>
-        <p className={errorBoundaryClasses.message}>{error.data}</p>
-      </>
-    );
-  }
-
-  if (error instanceof Error) {
-    const { filePath, functionName } = parseStackTrace(error.stack);
-
-    return (
-      <>
-        <h1 className={errorBoundaryClasses.title}>Unexpected Application Error!</h1>
-        <p className={errorBoundaryClasses.message}>
-          {error.name}: {error.message}
-        </p>
-        <pre className={errorBoundaryClasses.details}>{error.stack}</pre>
-        {(filePath || functionName) && (
-          <p className={errorBoundaryClasses.filePath}>
-            {filePath} ({functionName})
-          </p>
-        )}
-      </>
-    );
-  }
-
-  return <h1 className={errorBoundaryClasses.title}>Unknown Error</h1>;
-}
-
-// ----------------------------------------------------------------------
-
-const errorBoundaryClasses = {
-  root: 'error-boundary-root',
-  container: 'error-boundary-container',
-  title: 'error-boundary-title',
-  details: 'error-boundary-details',
-  message: 'error-boundary-message',
-  filePath: 'error-boundary-file-path',
-};
-
-const cssVars: CSSObject = {
-  '--info-color': '#2dd9da',
-  '--warning-color': '#e2aa53',
-  '--error-color': '#ff5555',
-  '--error-background': '#2a1e1e',
-  '--details-background': '#111111',
-  '--root-background': '#2c2c2e',
-  '--container-background': '#1c1c1e',
-  '--font-stack-monospace':
-    '"SFMono-Regular", Consolas, "Liberation Mono", Menlo, Courier, monospace',
-  '--font-stack-sans':
-    '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol"',
-};
-
-const rootStyles = (): CSSObject => ({
-  display: 'flex',
-  flex: '1 1 auto',
-  alignItems: 'center',
-  padding: '10vh 15px 0',
-  flexDirection: 'column',
-  fontFamily: 'var(--font-stack-sans)',
-});
-
-const contentStyles = (): CSSObject => ({
-  gap: 24,
-  padding: 20,
-  width: '100%',
-  maxWidth: 960,
-  display: 'flex',
-  borderRadius: 8,
-  flexDirection: 'column',
-  backgroundColor: 'var(--container-background)',
-});
-
-const titleStyles = (theme: Theme): CSSObject => ({
-  margin: 0,
-  lineHeight: 1.2,
-  fontSize: theme.typography.pxToRem(20),
-  fontWeight: theme.typography.fontWeightBold,
-});
-
-const messageStyles = (theme: Theme): CSSObject => ({
-  margin: 0,
-  lineHeight: 1.5,
-  padding: '12px 16px',
-  whiteSpace: 'pre-wrap',
-  color: 'var(--error-color)',
-  fontSize: theme.typography.pxToRem(14),
-  fontFamily: 'var(--font-stack-monospace)',
-  backgroundColor: 'var(--error-background)',
-  borderLeft: '2px solid var(--error-color)',
-  fontWeight: theme.typography.fontWeightBold,
-});
-
-const detailsStyles = (): CSSObject => ({
-  margin: 0,
-  padding: 16,
-  lineHeight: 1.5,
-  overflow: 'auto',
-  borderRadius: 'inherit',
-  color: 'var(--warning-color)',
-  backgroundColor: 'var(--details-background)',
-});
-
-const filePathStyles = (): CSSObject => ({
-  marginTop: 0,
-  color: 'var(--info-color)',
-});
-
-const inputGlobalStyles = () => (
-  <GlobalStyles
-    styles={(theme) => ({
-      body: {
-        ...cssVars,
-        margin: 0,
-        color: 'white',
-        backgroundColor: 'var(--root-background)',
-        [`& .${errorBoundaryClasses.root}`]: rootStyles(),
-        [`& .${errorBoundaryClasses.container}`]: contentStyles(),
-        [`& .${errorBoundaryClasses.title}`]: titleStyles(theme),
-        [`& .${errorBoundaryClasses.message}`]: messageStyles(theme),
-        [`& .${errorBoundaryClasses.filePath}`]: filePathStyles(),
-        [`& .${errorBoundaryClasses.details}`]: detailsStyles(),
-      },
-    })}
-  />
-);

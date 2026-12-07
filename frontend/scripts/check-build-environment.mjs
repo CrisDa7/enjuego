@@ -189,15 +189,29 @@ try {
         );
       }
 
-      const configArtifact = artifacts.find((path) => /config-global-.*\.js$/.test(path));
+      const expectedEntries = Object.entries(test.env);
 
-      assert.ok(configArtifact, `${test.id}: missing public configuration artifact`);
+      const configArtifact = artifacts
+        .filter((path) => path.endsWith('.js'))
+        .find((path) => {
+          const source = readFileSync(path, 'utf8');
 
-      const config = readFileSync(configArtifact, 'utf8');
+          return expectedEntries.every(([key, value]) => {
+            const property = RegExp.escape(key);
+            const expected = RegExp.escape(value);
 
-      for (const value of Object.values(test.env)) {
-        assert.ok(config.includes(value), `${test.id}: expected public configuration missing`);
-      }
+            const pattern = new RegExp(
+              String.raw`(?:^|[,{])\s*["']?${property}["']?\s*:\s*["']${expected}["'](?=\s*[,}])`
+            );
+
+            return pattern.test(source);
+          });
+        });
+
+      assert.ok(
+        configArtifact,
+        `${test.id}: expected public configuration missing from JavaScript artifacts`
+      );
     } else {
       assert.equal(result.status, 1, `${test.id}: expected build failure`);
 

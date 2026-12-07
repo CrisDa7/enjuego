@@ -55,6 +55,87 @@ describe('Health endpoint (e2e)', () => {
     return request(app.getHttpServer()).get('/api/v1/nonexistent').expect(404);
   });
 
+  describe('Request tracing integration', () => {
+    const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+    it('assigns a request identifier to successful responses', () => {
+      return request(app.getHttpServer())
+        .get('/api/v1/health')
+        .expect(200)
+        .expect('X-Request-Id', uuidPattern);
+    });
+
+    it('generates different identifiers for separate requests', async () => {
+      const first = await request(app.getHttpServer()).get('/api/v1/health').expect(200);
+
+      const second = await request(app.getHttpServer()).get('/api/v1/health').expect(200);
+
+      expect(first.headers['x-request-id']).toMatch(uuidPattern);
+      expect(second.headers['x-request-id']).toMatch(uuidPattern);
+      expect(first.headers['x-request-id']).not.toBe(second.headers['x-request-id']);
+    });
+
+    it('ignores identifiers supplied by external clients', () => {
+      return request(app.getHttpServer())
+        .get('/api/v1/health')
+        .set('X-Request-Id', 'UNTRUSTED_CLIENT_ID')
+        .expect(200)
+        .expect('X-Request-Id', uuidPattern);
+    });
+
+    it('uses the same identifier in error headers and bodies', () => {
+      return request(app.getHttpServer())
+        .get('/api/v1/nonexistent')
+        .expect(404)
+        .expect('Cache-Control', 'no-store')
+        .expect('X-Request-Id', uuidPattern)
+        .expect((response) => {
+          expect(response.body).toMatchObject({
+            success: false,
+            statusCode: 404,
+            code: 'RESOURCE_NOT_FOUND',
+            requestId: response.headers['x-request-id'],
+          });
+        });
+    });
+
+    it('exposes the request identifier through CORS', () => {
+      return request(app.getHttpServer())
+        .get('/api/v1/health')
+        .set('Origin', 'http://localhost:3039')
+        .expect(200)
+        .expect('Access-Control-Expose-Headers', 'X-Request-Id');
+    });
+
+    it('assigns an identifier to preflight requests', () => {
+      return request(app.getHttpServer())
+        .options('/api/v1/health')
+        .set('Origin', 'http://localhost:3039')
+        .set('Access-Control-Request-Method', 'GET')
+        .expect(204)
+        .expect('X-Request-Id', uuidPattern);
+    });
+
+    it('handles malformed JSON without exposing its contents', () => {
+      return request(app.getHttpServer())
+        .post('/api/v1/health')
+        .set('Content-Type', 'application/json')
+        .send('{"private":"SENSITIVE_INFORMATION",')
+        .expect(400)
+        .expect('X-Request-Id', uuidPattern)
+        .expect((response) => {
+          expect(response.body).toMatchObject({
+            success: false,
+            statusCode: 400,
+            code: 'BAD_REQUEST',
+            requestId: response.headers['x-request-id'],
+          });
+
+          expect(response.text).not.toContain('SENSITIVE_INFORMATION');
+        });
+    });
+  });
+
   describe('Configuration integration', () => {
     it('should expose validated application configuration', () => {
       const config = app.get<ConfigService<Environment, true>>(ConfigService);
