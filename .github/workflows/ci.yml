@@ -1,0 +1,378 @@
+name: EnJuego CI
+
+on:
+  push:
+    branches:
+      - main
+      - develop
+      - 'feature/**'
+  pull_request:
+    branches:
+      - main
+      - develop
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CI: 'true'
+  HUSKY: '0'
+
+jobs:
+  quality:
+    name: Code quality
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24.23.0'
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            frontend/package-lock.json
+            backend/package-lock.json
+
+      - name: Setup npm
+        run: npm install --global npm@11.19.1
+
+      - name: Verify toolchain
+        run: |
+          test "$(node --version)" = "v24.23.0"
+          test "$(npm --version)" = "11.19.1"
+
+      - name: Install root dependencies
+        run: npm ci
+
+      - name: Install frontend dependencies
+        run: npm --prefix frontend ci
+
+      - name: Install backend dependencies
+        run: npm --prefix backend ci
+
+      - name: Validate GitHub Actions workflow
+        run: |
+          TOOL_DIR="$(mktemp -d "$RUNNER_TEMP/actionlint.XXXXXXXX")"
+
+          curl --fail --location --silent --show-error             https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_amd64.tar.gz             -o "$TOOL_DIR/actionlint.tar.gz"
+
+          (
+            cd "$TOOL_DIR"
+            echo "8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8  actionlint.tar.gz" | sha256sum -c -
+            tar -xzf actionlint.tar.gz actionlint
+          )
+
+          "$TOOL_DIR/actionlint" -color
+
+      - name: Validate CI scripts and formatting
+        run: |
+          node --check scripts/ci-audit.mjs
+          frontend/node_modules/.bin/prettier --check             scripts/ci-audit.mjs             .github/workflows/ci.yml
+
+      - name: Validate integration script
+        run: bash -n backend/scripts/test-integration.sh
+
+      - name: Run code quality checks
+        run: npm run quality
+
+  tests:
+    name: Automated tests and coverage
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24.23.0'
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            frontend/package-lock.json
+            backend/package-lock.json
+
+      - name: Setup npm
+        run: npm install --global npm@11.19.1
+
+      - name: Verify toolchain
+        run: |
+          test "$(node --version)" = "v24.23.0"
+          test "$(npm --version)" = "11.19.1"
+
+      - name: Install root dependencies
+        run: npm ci
+
+      - name: Install frontend dependencies
+        run: npm --prefix frontend ci
+
+      - name: Install backend dependencies
+        run: npm --prefix backend ci
+
+      - name: Validate environment configuration
+        run: npm run test:config
+
+      - name: Frontend tests and coverage
+        run: npm run test:coverage:frontend
+
+      - name: Backend unit tests and coverage
+        run: npm run test:coverage:backend
+
+      - name: HTTP integration tests and coverage
+        run: npm run test:coverage:http
+
+      - name: Verify coverage reports
+        run: |
+          test -s frontend/coverage/coverage-summary.json
+          test -s backend/coverage/unit/coverage-summary.json
+          test -s backend/coverage/http/coverage-summary.json
+
+      - name: Upload coverage reports
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage-reports
+          path: |
+            frontend/coverage/
+            backend/coverage/unit/
+            backend/coverage/http/
+          retention-days: 14
+          if-no-files-found: warn
+
+  database:
+    name: PostgreSQL integration
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24.23.0'
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+
+      - name: Setup npm
+        run: npm install --global npm@11.19.1
+
+      - name: Verify toolchain
+        run: |
+          test "$(node --version)" = "v24.23.0"
+          test "$(npm --version)" = "11.19.1"
+
+      - name: Install backend dependencies
+        run: npm --prefix backend ci
+
+      - name: Verify Docker
+        run: docker info
+
+      - name: Build backend image
+        run: docker build --tag enjuego-backend:ci backend
+
+      - name: Verify backend runtime artifacts
+        run: |
+          docker run --rm --network none           --entrypoint sh enjuego-backend:ci -ec '
+            test -s /app/dist/main.js
+            test -d /app/node_modules
+            test ! -d /app/node_modules/vitest
+            test ! -d /app/node_modules/supertest
+            test "$(id -u)" -ne 0
+            ! command -v npm
+          '
+
+      - name: Build PostgreSQL image
+        run: docker build --tag enjuego-postgres:ci infra/postgres
+
+      - name: Run isolated database integration tests
+        env:
+          ENJUEGO_TEST_BACKEND_IMAGE: enjuego-backend:ci
+          ENJUEGO_TEST_POSTGRES_IMAGE: enjuego-postgres:ci
+        run: |
+          export ENJUEGO_TEST_WORK_ROOT="$RUNNER_TEMP/enjuego-db"
+          npm run test:integration
+
+  browser:
+    name: Playwright browser tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24.23.0'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Setup npm
+        run: npm install --global npm@11.19.1
+
+      - name: Verify toolchain
+        run: |
+          test "$(node --version)" = "v24.23.0"
+          test "$(npm --version)" = "11.19.1"
+
+      - name: Install frontend dependencies
+        run: npm --prefix frontend ci
+
+      - name: Install Chromium and system dependencies
+        working-directory: frontend
+        run: |
+          export PLAYWRIGHT_BROWSERS_PATH="$HOME/.cache/enjuego-playwright"
+          ./node_modules/.bin/playwright install --with-deps chromium
+
+      - name: Run Playwright tests
+        run: npm run test:e2e
+
+      - name: Verify Playwright reports
+        run: |
+          test -s frontend/playwright-report/index.html
+          test -s frontend/test-results/results.json
+
+      - name: Upload Playwright reports
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-reports
+          path: |
+            frontend/playwright-report/
+            frontend/test-results/
+          retention-days: 14
+          if-no-files-found: warn
+
+  build:
+    name: Frontend Docker build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Build frontend image
+        run: docker build --tag enjuego-frontend:ci frontend
+
+      - name: Verify frontend runtime artifacts
+        run: |
+          docker run --rm --network none           --entrypoint sh enjuego-frontend:ci -ec '
+            test -s /usr/share/nginx/html/index.html
+            test -d /usr/share/nginx/html/assets
+            test ! -e /usr/share/nginx/html/node_modules
+            test ! -e /usr/share/nginx/html/coverage
+            test ! -e /usr/share/nginx/html/playwright-report
+          '
+
+      - name: Verify frontend image metadata
+        run: docker image inspect --format '{{.Id}} {{.Size}}' enjuego-frontend:ci
+
+  security:
+    name: Dependency security audit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24.23.0'
+          package-manager-cache: false
+
+      - name: Setup npm
+        run: npm install --global npm@11.19.1
+
+      - name: Verify toolchain
+        run: |
+          test "$(node --version)" = "v24.23.0"
+          test "$(npm --version)" = "11.19.1"
+
+      - name: Run dependency security audits
+        run: node scripts/ci-audit.mjs "$RUNNER_TEMP/enjuego-audit"
+
+      - name: Upload security audit reports
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: security-audit-reports
+          path: ${{ runner.temp }}/enjuego-audit/
+          retention-days: 14
+          if-no-files-found: error
+
+  gate:
+    name: CI Gate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    if: ${{ always() }}
+    needs:
+      - quality
+      - tests
+      - database
+      - browser
+      - build
+      - security
+
+    steps:
+      - name: Require all CI jobs to pass
+        env:
+          QUALITY_RESULT: ${{ needs.quality.result }}
+          TESTS_RESULT: ${{ needs.tests.result }}
+          DATABASE_RESULT: ${{ needs.database.result }}
+          BROWSER_RESULT: ${{ needs.browser.result }}
+          BUILD_RESULT: ${{ needs.build.result }}
+          SECURITY_RESULT: ${{ needs.security.result }}
+        run: |
+          set -euo pipefail
+
+          failed=0
+
+          for job in           "quality=${QUALITY_RESULT:-missing}"           "tests=${TESTS_RESULT:-missing}"           "database=${DATABASE_RESULT:-missing}"           "browser=${BROWSER_RESULT:-missing}"           "build=${BUILD_RESULT:-missing}"           "security=${SECURITY_RESULT:-missing}"
+          do
+            name="${job%%=*}"
+            result="${job#*=}"
+
+            printf '%s: %s\n' "$name" "$result"
+
+            if [ "$result" != "success" ]; then
+              echo "::error::$name did not succeed"
+              failed=1
+            fi
+          done
+
+          if [ "$failed" -ne 0 ]; then
+            echo "FAIL: CI Gate rejected"
+            exit 1
+          fi
+
+          echo "PASS: all required CI jobs succeeded"
