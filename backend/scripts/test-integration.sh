@@ -189,10 +189,33 @@ docker run \
     -e NODE_ENV=test \
     -e APP_ENV=test \
     -e HOME=/tmp \
-    --entrypoint node \
+    --entrypoint /bin/sh \
     "$BACKEND_IMAGE" \
-    node_modules/vitest/vitest.mjs \
-    run \
-    --config vitest.config.integration.ts
+    -eu -c '
+        export DATABASE_URL="postgresql://enjuego_test:${ENJUEGO_TEST_DB_PASSWORD}@postgres-test:5432/enjuego_test"
+
+        echo "===== APPLYING DATABASE MIGRATIONS ====="
+
+        ./node_modules/.bin/prisma migrate deploy
+
+        echo "===== VERIFYING MIGRATION REEXECUTION ====="
+
+        ./node_modules/.bin/prisma migrate deploy
+
+        echo "===== RUNNING INTEGRATION TESTS ====="
+
+        exec node node_modules/vitest/vitest.mjs \
+            run \
+            --config vitest.config.integration.ts
+    '
 
 echo "===== DATABASE INTEGRATION TESTS PASSED ====="
+
+echo "===== RUNNING REAL BOOTSTRAP CLI TESTS ====="
+
+python3 "$BACKEND/scripts/test-bootstrap-cli.py" \
+    "$BACKEND_IMAGE" \
+    "$NETWORK_ID" \
+    "$POSTGRES_CID"
+
+echo "===== BOOTSTRAP CLI TESTS PASSED ====="

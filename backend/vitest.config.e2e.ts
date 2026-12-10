@@ -35,6 +35,20 @@ export default defineConfig({
         '**/*.e2e-spec.ts',
         '**/*.integration-spec.ts',
         '**/*.d.ts',
+
+        // HU-011: private administrative bootstrap.
+        // Covered by unit, PostgreSQL and terminal tests.
+        // Reinclude shared services when used by HTTP.
+        'src/modules/identity/bootstrap/bootstrap-command.ts',
+        'src/modules/identity/bootstrap/bootstrap-input.ts',
+        'src/modules/identity/bootstrap/bootstrap-terminal.ts',
+        'src/modules/identity/bootstrap/bootstrap.cli.ts',
+        'src/modules/identity/bootstrap/bootstrap.module.ts',
+        'src/modules/identity/bootstrap/bootstrap.service.ts',
+        'src/modules/identity/password/password-policy.ts',
+        'src/modules/identity/password/password.service.ts',
+        'src/modules/identity/roles/initial-role-assignment.ts',
+        'src/modules/identity/roles/initial-roles.ts',
       ],
       reporter: ['text', 'html', 'json-summary', 'json', 'lcov'],
       reportsDirectory: 'coverage/http',
